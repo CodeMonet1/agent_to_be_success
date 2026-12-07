@@ -1,0 +1,19 @@
+services:
+  lab:
+    build: .
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      LAB_DB_PATH: /app/var/lab.sqlite3
+    ports:
+      - "127.0.0.1:${LAB_PORT:-15310}:8000"
+    volumes:
+      - lab-data:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  lab-data:

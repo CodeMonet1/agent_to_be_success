@@ -1,0 +1,48 @@
+{
+  "intro": "从来源构建主题页，资料版本变更后更新受影响页面，并用 lint 找出过时引用。",
+  "goals": [
+    "区分原始资料、来源片段、主题页和目录。",
+    "按依赖定位需要刷新的知识页。",
+    "从主题页追溯真正用于引用的原文。"
+  ],
+  "principles": [
+    "主题页提供研究线索，页面中的来源版本和片段 ID 保证追溯。用户仍可从原文核验报告。",
+    "引用资料更新时只需重建依赖它的主题页。审批资料未变，页版本应保持原样。",
+    "Lint 比较主题页记录的版本与当前来源版本。离线实验采用确定性构建，避免把模型输出变化误认为版本问题。"
+  ],
+  "flow": [
+    "接入资料",
+    "定位依赖",
+    "构建受影响页面",
+    "检查过时引用"
+  ],
+  "lab": "查看两个主题与来源版本，对照修复和保留旧版本时的 lint。",
+  "code_file": "agent_lab/labs/retrieval.py",
+  "code": "flagged = [title for title, _, pinned, current in page_rows if pinned != current]",
+  "failure": "选择「检查过时主题」，确认只有引用主题被标记。",
+  "comparison": "选择「刷新受影响主题」，记录引用主题新片段与审批主题保留版本。",
+  "exercises": [
+    "基础：把主题页中的片段 ID 回溯到原文。",
+    "进阶：增设冲突事实列表与删除来源后的失效引用检查。"
+  ],
+  "interview": [
+    "什么是知识页与原始资料的不同职责？追问：报告直接引用主题页有什么风险？",
+    "如何判断资料变化影响哪些页面？追问：能否不重算整份 Wiki？",
+    "Lint 应检测哪些问题？追问：如何使用人工核查校准自动检查？"
+  ],
+  "checklist": [
+    "版本变化后识别受影响主题。",
+    "未变化的审批页继续使用原来源版本。",
+    "过时版本可通过 lint 找到。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Workflows and agents",
+      "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents"
+    },
+    {
+      "title": "LlamaIndex · Documents and Nodes",
+      "url": "https://docs.llamaindex.ai/en/stable/module_guides/loading/documents_and_nodes/"
+    }
+  ]
+}

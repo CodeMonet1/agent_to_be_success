@@ -1,0 +1,44 @@
+{
+  "intro": "从解析、检索和草稿生成的轨迹定位失败。可选将固定样例的阶段统计发送到 Langfuse。",
+  "goals": [
+    "区分完整 Trace 与单阶段观察。",
+    "按阶段核对延迟、输出数量与失败原因。",
+    "标记没有调用生成模型时的 Token 与费用。"
+  ],
+  "principles": [
+    "将任务拆成可观察阶段，并记录每段的实际耗时和输出数量。配好 SDK 及服务后，页面可显式发送实验统计。",
+    "检索失败后生成未运行，时间线停在根因节点。完整轨迹可用于复现配置和转写回归样例。",
+    "记录数据时控制输入边界。本课只发送固定阶段名、耗时和数量。用户资料与密钥不会随观察上传。"
+  ],
+  "flow": [
+    "解析示例资料",
+    "执行向量检索",
+    "组装草稿",
+    "定位异常"
+  ],
+  "lab": "默认仅写本地轨迹。配置 Langfuse 后可选择发送固定样例的统计，保留返回的 Trace ID。",
+  "code_file": "agent_lab/labs/evaluation.py",
+  "code": "with context as child:\n    started = perf_counter()",
+  "failure": "选择「模拟检索空结果」，查看轨迹为什么跳过 compose。",
+  "comparison": "对照两次运行出现哪些阶段、失败在哪里以及耗时用何种口径记录。",
+  "exercises": [
+    "基础：指出导致草稿缺失的首个异常阶段。",
+    "进阶：设计真实模型节点的 usage、费用和脱敏字段，并把一次失败写成回归。"
+  ],
+  "interview": [
+    "Trace、Span 和模型 Generation 有何不同？追问：如何保留父子关系？",
+    "如何从症状回溯根因？追问：检索失败与生成失败怎么区别？",
+    "怎样向可观测系统发送最少必要数据？追问：日志保留策略由谁决定？"
+  ],
+  "checklist": [
+    "正常和失败都有可读轨迹。",
+    "失败样例中 compose 未执行。",
+    "有配置时核查 Trace ID，没有配置时报告本地结果。"
+  ],
+  "references": [
+    {
+      "title": "Langfuse · Python SDK",
+      "url": "https://langfuse.com/docs/observability/sdk/python/overview"
+    }
+  ]
+}

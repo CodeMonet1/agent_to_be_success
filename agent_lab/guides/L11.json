@@ -1,0 +1,48 @@
+{
+  "intro": "把待审核草稿写入 LangGraph 检查点，用同一个 Thread ID 在重新打开连接后恢复运行。",
+  "goals": [
+    "分清 Thread ID、状态快照与业务状态。",
+    "验证 SQLite 检查点保留草稿和恢复位置。",
+    "跨应用进程恢复暂停任务并说明边界。"
+  ],
+  "principles": [
+    "检查点保存图的运行状态与下一步位置。业务任务可能额外记录用户、结果版本、失败及取消，二者生命周期需要分别管理。",
+    "interrupt 后服务可关闭，本课把 Thread ID 和暂停点写入 SQLite。重建图后只传入恢复决策，草稿仍由检查点读出。",
+    "SQLite 适合本机学习。多个进程或实例协作部署要验证 Postgres 检查点、连接池及业务事务。"
+  ],
+  "flow": [
+    "创建 Thread",
+    "写入暂停快照",
+    "重新打开连接",
+    "继续执行"
+  ],
+  "lab": "先运行「仅保存暂停任务」，记录 Thread ID。重启应用后选择「恢复指定 Thread」并填写 ID。配置 LAB_CHECKPOINT_URL 后使用 PostgreSQL，否则使用 SQLite。",
+  "code_file": "agent_lab/labs/state_memory.py",
+  "code": "snapshot = await graph.aget_state(lookup)\nif snapshot.next:\n    after = await graph.ainvoke(Command(resume=\"approve\"), lookup)",
+  "failure": "选择「查询其他 Thread」，新标识不能恢复旧检查点。",
+  "comparison": "对照等待与批准状态，核对重开连接后草稿内容保持一致。",
+  "exercises": [
+    "基础：按 Thread ID 手工恢复一个待审核草稿。",
+    "进阶：说明重复提交或并发恢复时还要有哪些业务状态与测试。"
+  ],
+  "interview": [
+    "检查点和模型上下文有什么关系？追问：业务状态是否应该完全由图管理？",
+    "检查点的 Thread ID 可以直接用用户 ID 吗？追问：同一用户两个任务怎样隔离？",
+    "存储切换到 PostgreSQL 会解决什么问题？追问：还要检查什么一致性？"
+  ],
+  "checklist": [
+    "取得暂停任务的 Thread ID。",
+    "用同一标识恢复且草稿一致。",
+    "错误标识不能读取待恢复状态。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Persistence",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+    },
+    {
+      "title": "LangGraph · Interrupts",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    }
+  ]
+}

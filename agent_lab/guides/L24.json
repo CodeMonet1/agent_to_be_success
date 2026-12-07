@@ -1,0 +1,48 @@
+{
+  "intro": "用实际检索排名测 Recall@K、MRR 和工具选择规则，再比较语义支持度的模型评审。",
+  "goals": [
+    "按证据 ID 解释 Recall@K 与 MRR。",
+    "分开记录引用存在、结论支持度和任务完成率。",
+    "使用固定样例对照 Ragas、DeepEval 评分，校准评审偏差。"
+  ],
+  "principles": [
+    "Recall@K 衡量找回了多少标注证据，MRR 衡量第一条正确证据的位置。无答案样例没有正证据，从这两项分母中剔除。",
+    "工具规则命中只衡量本课何时读取来源。参数正确、最终结论可信与作业完成仍需独立检查。",
+    "语义指标可通过 Ragas 或 DeepEval 比较。仓库命令显式运行两个固定对照样例，使用已配置模型，可能计费。"
+  ],
+  "flow": [
+    "读取标注",
+    "计算候选排名",
+    "对照工具轨迹",
+    "报告指标"
+  ],
+  "lab": "界面先做离线评测。真实模型评分可用 README 的 Ragas 与 DeepEval 命令。",
+  "code_file": "agent_lab/labs/evaluation.py",
+  "code": "reciprocal.append(next((1 / rank for rank, value in enumerate(values, 1) if value in gold), 0))",
+  "failure": "选择「检索结果全部丢失」，验证正证据题目的召回下降至 0。",
+  "comparison": "核对 Top-1 和 Top-3 使用不同 K，并检查哪些案例在融合后才找到全部证据。",
+  "exercises": [
+    "基础：选一条记录手算 Recall 和倒数排名。",
+    "进阶：人工判断两条样例的结论支持度，与两个模型评分器对照。"
+  ],
+  "interview": [
+    "Recall@K 与 MRR 哪些情况下走势不同？追问：多证据问题最适合哪项？",
+    "有效引用能否保证结论有支持？追问：如何定义结论粒度？",
+    "模型评审有什么偏差？追问：怎样固定评审版本并抽样校准？"
+  ],
+  "checklist": [
+    "记录样本数与数据集版本。",
+    "确认失败原因能回到候选列表。",
+    "使用人工标签对照真实评分，未运行时标为未测。"
+  ],
+  "references": [
+    {
+      "title": "Ragas · Faithfulness",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+    },
+    {
+      "title": "DeepEval · Faithfulness",
+      "url": "https://deepeval.com/docs/metrics-faithfulness"
+    }
+  ]
+}

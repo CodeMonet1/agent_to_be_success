@@ -1,0 +1,48 @@
+{
+  "intro": "使用持久化租约模拟后台任务故障，验证到期后接管、取消和过期 Worker 的处理。",
+  "goals": [
+    "区分浏览器订阅、执行任务和 Worker 租约。",
+    "验证租约到期后重新领取且尝试受限。",
+    "验证取消后无法继续领取，旧租约也无法提交。"
+  ],
+  "principles": [
+    "任务状态在数据库，连接只是展示。Worker 领取必须原子地改变状态和租约。",
+    "租约未到期时其他 Worker 无法抢占，到期后允许第二个 Worker 在有限预算内重新领取。",
+    "取消任务后状态和领取条件共同阻止重复执行。实验用控制时钟复现到期，本课不启动常驻 Worker。"
+  ],
+  "flow": [
+    "创建任务",
+    "领取租约",
+    "到期或取消",
+    "恢复或终止"
+  ],
+  "lab": "对照任务自然接管和取消分支，核对租约内外的领取结果。配置 Redis 后可运行真实 Stream 和计数限流。",
+  "code_file": "agent_lab/labs/reliability.py",
+  "code": "WHERE id=? AND attempts<2 AND (state='queued' OR (state='running' AND lease_until<=?))",
+  "failure": "选择「取消后尝试重新领取」，确认另一 Worker 不能接管。",
+  "comparison": "对照两次领取结果和旧 Worker 提交数，解释为什么连接关闭不等于取消。",
+  "exercises": [
+    "基础：解释时间 5 和时间 11 对领取的区别。",
+    "进阶：设计用 Redis 发布进度并由数据库持久化任务的方案。"
+  ],
+  "interview": [
+    "租约和互斥锁有何不同？追问：Worker 崩溃后如何释放？",
+    "任务重试为什么可能重复执行？追问：副作用怎么幂等？",
+    "用户断线和取消分别怎么处理？追问：连接回来如何获得任务状态？"
+  ],
+  "checklist": [
+    "租约内第二 Worker 无法领取。",
+    "有效到期允许有限接管。",
+    "取消和旧 Worker 都不能推进结果。"
+  ],
+  "references": [
+    {
+      "title": "FastAPI · Background Tasks",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+    },
+    {
+      "title": "Redis · Streams",
+      "url": "https://redis.io/docs/latest/develop/data-types/streams/"
+    }
+  ]
+}

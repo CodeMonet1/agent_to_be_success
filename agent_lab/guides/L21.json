@@ -1,0 +1,44 @@
+{
+  "intro": "把资料提取节点封装成可单独运行的子图，用边界映射控制共享字段。",
+  "goals": [
+    "区分父图与子图的输入输出类型。",
+    "在父图复用已编译的子图。",
+    "验证内部草稿字段不会进入上层状态。"
+  ],
+  "principles": [
+    "子图以 source 为输入并产生 evidence 和内部备注。单独运行时可用完整输出调试。",
+    "父图提供 document，包装节点把它映射为子图输入，并只选择 excerpt 回传。",
+    "边界映射允许两个模块独立演进。失败时上层须给空证据一个可执行的分支。"
+  ],
+  "flow": [
+    "父图输入",
+    "映射子图参数",
+    "执行资料提取",
+    "投影上层状态"
+  ],
+  "lab": "对照子图独立输出与父图公开字段，查看相同证据的不同表示。",
+  "code_file": "agent_lab/labs/team.py",
+  "code": "child = await subgraph.ainvoke({\"source\": state[\"document\"]})\nreturn {\"excerpt\": child[\"evidence\"]}",
+  "failure": "选择「子图无匹配资料」，验证父图能够观察到空 evidence。",
+  "comparison": "核对父图的 document 与 excerpt，确认没有 scratch。",
+  "exercises": [
+    "基础：列出上下层字段映射。",
+    "进阶：设计其它上层流程复用该子图，写出最小输入契约。"
+  ],
+  "interview": [
+    "什么时候能直接把子图作为节点？追问：状态不同怎样映射？",
+    "父图能否依赖子图内部字段？追问：内部结构改动怎样避免破坏调用者？",
+    "子图是否有自己的检查点？追问：并行复用时需注意什么？"
+  ],
+  "checklist": [
+    "两个入口都能复用提取逻辑。",
+    "父图只包含公开的预期字段。",
+    "无资料路径可观察。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · 官方参考",
+      "url": "https://docs.langchain.com/oss/python/langgraph/use-subgraphs"
+    }
+  ]
+}

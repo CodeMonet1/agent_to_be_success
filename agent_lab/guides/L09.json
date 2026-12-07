@@ -1,0 +1,44 @@
+{
+  "intro": "把固定资料库作为 MCP 工具服务暴露，通过官方 Python SDK 发现工具，再由模型根据观察选取工具。",
+  "goals": [
+    "理解 initialize、list_tools 和 call_tool 的边界。",
+    "将 MCP inputSchema 转换成模型可用的工具声明。",
+    "定位工具参数校验与连接失败。"
+  ],
+  "principles": [
+    "客户端先进行协议握手，再读取工具名称、用途和输入 Schema。SDK 负责 stdio 通道和消息协议。",
+    "发现到的工具仍需受允许列表约束。只有当前 MCP 会话提供的工具且参数满足约束，才会进入调用。",
+    "模型先看到来源列表，再按编号请求具体原文。真实模式使用配置的模型，资料仍为固定教学样例。"
+  ],
+  "flow": [
+    "握手",
+    "发现工具",
+    "模型选择与执行",
+    "依据观察继续"
+  ],
+  "lab": "运行 MCP 往返，检查两种工具的运行次序和返回数据。",
+  "code_file": "agent_lab/labs/mcp_experiment.py",
+  "code": "initialized = await session.initialize()\nlisted = await session.list_tools()",
+  "failure": "选择「调用参数校验失败」，向读取工具传入资料库之外的编号，检查 isError。",
+  "comparison": "固定绑定要求客户端预先知道工具结构，动态发现版本从 MCP 取得结构。比较正常调用与参数拒绝。",
+  "exercises": [
+    "基础：说出响应里的协议版本和两个工具名称。",
+    "进阶：新增一个只读的来源摘要工具，观察它能否被正确发现和选择。"
+  ],
+  "interview": [
+    "MCP 和模型 Function Calling 分别解决什么问题？追问：Schema 从哪里来？",
+    "如何限制可调用的外部工具？追问：为什么不能把发现到的所有工具默认交给模型？",
+    "stdio 适用于哪些部署形态？追问：跨机器时怎样管理会话与超时？"
+  ],
+  "checklist": [
+    "确认实际收到 MCP 协议版本与工具表。",
+    "搜索与读取观察都写入轨迹。",
+    "无效来源被 MCP 拒绝。"
+  ],
+  "references": [
+    {
+      "title": "MCP · Python SDK",
+      "url": "https://github.com/modelcontextprotocol/python-sdk"
+    }
+  ]
+}

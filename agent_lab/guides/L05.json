@@ -1,0 +1,44 @@
+{
+  "intro": "让两个资料节点在同一步返回结果，观察普通字段何时冲突、Reducer 怎样合并更新。",
+  "goals": [
+    "复现同一步并发写入同一字段的错误。",
+    "用 Annotated Reducer 保留两条来源。",
+    "对照消息普通追加与 add_messages 的按 ID 更新。"
+  ],
+  "principles": [
+    "同一执行步的两个节点都会向 notes 发送增量。没有 Reducer 的普通字段只能接受一个写入。",
+    "列表拼接 Reducer 合并两个分支的增量。输出顺序与分支实际完成时刻不必一一对应，业务逻辑应按来源 ID 核对。",
+    "消息更新使用稳定 ID。直接列表相加可能保留两个版本，add_messages 则可更新同一个 ID。"
+  ],
+  "flow": [
+    "启动图",
+    "两个并行分支",
+    "Reducer 合并",
+    "归并状态"
+  ],
+  "lab": "对照不同状态声明下的分支写入，再检查相同消息 ID 更新前后的数量。",
+  "code_file": "agent_lab/labs/workflow.py",
+  "code": "class MergedNotes(TypedDict):\n    notes: Annotated[list[str], operator.add]",
+  "failure": "选择「复现并发写入冲突」，查看 InvalidUpdateError。",
+  "comparison": "切回「对比 Reducer」，核对结果内两条来源及同 ID 消息更新。",
+  "exercises": [
+    "基础：说明两个节点分别返回了什么，指出合并后的 notes。",
+    "进阶：给资料列表设计按稳定 ID 去重的 Reducer，比较重复输入对结果的影响。"
+  ],
+  "interview": [
+    "串行写入普通字段与并发写入有什么区别？追问：超步是怎样隔离节点读写的？",
+    "Reducer 返回值的顺序能否依赖分支耗时？追问：控制顺序的更可靠方式？",
+    "消息更新 ID 怎样设计？追问：何时需要消息去重和历史版本？"
+  ],
+  "checklist": [
+    "运行冲突预设并找到错误类型。",
+    "启用 Reducer 后确认两条不同来源都保留。",
+    "确认消息更新保留了新内容和稳定 ID。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Graph API 与 Reducer",
+      "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+    }
+  ]
+}

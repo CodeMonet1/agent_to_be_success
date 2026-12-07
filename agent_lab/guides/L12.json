@@ -1,0 +1,48 @@
+{
+  "intro": "在不同任务连接之间保存用户偏好，观察写入、更新、删除、隔离和版本冲突。",
+  "goals": [
+    "区分当前任务状态与跨任务偏好。",
+    "用用户命名空间约束记忆查找。",
+    "运行写入、读取、更新、删除及冲突实验。"
+  ],
+  "principles": [
+    "本课把一条格式偏好以用户与名称为复合键写入真实 SQLite，另一条数据库连接作为独立任务读取。",
+    "更新请求带旧版本号作为前提，数据库只更新版本仍符合预期的记录。冲突时保留现有内容。",
+    "跨用户查询需要限定用户命名空间。这里只验证查询隔离，真正身份鉴别在后续课程。"
+  ],
+  "flow": [
+    "任务 A 写入",
+    "任务 B 读取",
+    "版本化更新",
+    "核对隔离"
+  ],
+  "lab": "分别运行普通、版本冲突和删除预设，观察另一用户的结果。",
+  "code_file": "agent_lab/labs/state_memory.py",
+  "code": "UPDATE preferences SET value='引用表格', revision=revision+1\nWHERE owner=? AND name='format' AND revision=?",
+  "failure": "选择「拒绝旧版本更新」，核对失败后原偏好仍然存在。",
+  "comparison": "正常更新与过期更新应用不同的前提版本。对比受影响行数以及最终读取的偏好。",
+  "exercises": [
+    "基础：验证另一用户读不到当前偏好。",
+    "进阶：为具有过期时间的经验条目设计检索条件和清理测试。"
+  ],
+  "interview": [
+    "检查点与长期记忆有何不同？追问：什么信息值得跨任务保存？",
+    "为什么需要用户命名空间？追问：存储层如何配合身份权限？",
+    "如何处理记忆更新冲突？追问：什么时候应保留历史版本？"
+  ],
+  "checklist": [
+    "任务 B 可以读到任务 A 的写入。",
+    "过期版本写入被拒绝。",
+    "删除后当前用户读取为空，另一用户始终为空。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Memory",
+      "url": "https://docs.langchain.com/oss/python/langgraph/add-memory"
+    },
+    {
+      "title": "SQLite · UPDATE",
+      "url": "https://sqlite.org/lang_update.html"
+    }
+  ]
+}

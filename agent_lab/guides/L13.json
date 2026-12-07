@@ -1,0 +1,48 @@
+{
+  "intro": "把 Markdown、文本或带文本层的 PDF 变成可引用的片段，重复导入与更新时保留资料版本。",
+  "goals": [
+    "按标题、行号或页码定位原文。",
+    "验证来源 ID、版本哈希和片段 ID 的稳定性。",
+    "验证同名资料版本更新后仍能读取历史内容。"
+  ],
+  "principles": [
+    "导入先解析并校验文本，再以 LlamaIndex TextNode 表示证据片段。元数据记录来源、版本和位置。",
+    "同一逻辑文件的来源 ID 从文件名派生。版本标识使用原始内容的 SHA-256，片段 ID 绑定到该版本和位置。",
+    "历史版本与当前版本单独记录，历史报告可用旧版本读取原文。演示按文件名识别逻辑来源，用户和权限会在后续课程加入。"
+  ],
+  "flow": [
+    "载入资料",
+    "提取章节或页码",
+    "生成片段与哈希",
+    "持久化版本"
+  ],
+  "lab": "先运行自带 Markdown，再选择不超过 1 MB 的 Markdown、文本或带文本层 PDF，核对位置和文本。",
+  "code_file": "agent_lab/knowledge.py",
+  "code": "node_id = str(uuid5(NAMESPACE_URL, f\"{source_id}:{version}:{position}\"))",
+  "failure": "选择「没有可读内容」，验证标题但无正文的资料不会入库。",
+  "comparison": "用样例对照重复导入、修订版和历史版本。导入文件覆盖首次及重复导入两条路径。",
+  "exercises": [
+    "基础：根据位置找到结果中一条片段的原文。",
+    "进阶：说明文件重命名时怎样保留稳定的业务来源 ID。"
+  ],
+  "interview": [
+    "去重为何同时需要逻辑来源和内容哈希？追问：相同文本出现在两个来源怎么处理？",
+    "分块策略如何影响引用品质？追问：页码和章节如何保存？",
+    "更新资料后旧报告如何继续引用？追问：何时才能删除旧版本？"
+  ],
+  "checklist": [
+    "确认重复导入不生成新版本。",
+    "确认更新后新旧版本不同。",
+    "读取历史版本并匹配原文。"
+  ],
+  "references": [
+    {
+      "title": "LlamaIndex · Documents and Nodes",
+      "url": "https://docs.llamaindex.ai/en/stable/module_guides/loading/documents_and_nodes/"
+    },
+    {
+      "title": "pypdf · Extract text",
+      "url": "https://pypdf.readthedocs.io/en/stable/user/extract-text.html"
+    }
+  ]
+}

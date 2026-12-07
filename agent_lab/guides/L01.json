@@ -1,0 +1,39 @@
+{
+  "intro": "从两份研究资料开始，用 FastAPI 接收参数，观察串行、并发和超时如何改变一次资料读取。",
+  "goals": [
+    "使用类型标注和 Pydantic 声明实验输入，解释 HTTP 422 在哪里产生。",
+    "解释 async、await 和事件循环，区分 I/O 等待与 CPU 计算。",
+    "跑通串行、并发、超时和取消实验，从事件和实际耗时解释差异。"
+  ],
+  "principles": [
+    "Python 类型标注帮助编辑器和读者理解参数。请求从 HTTP JSON 进入 FastAPI 后由 Pydantic 校验，超出范围的延迟会在进入实验前返回 422。",
+    "研究报告要等两份资料可用才能继续。串行读取等待两次 I/O。使用 TaskGroup 后，两个读取任务在同一个事件循环中等待，耗时通常接近较慢的一项。",
+    "异步生成器在每个步骤完成时 yield 一条事件。超时通过取消正在等待的协程退出，主动取消也要等待任务结束后才能确认清理完成。"
+  ],
+  "flow": ["HTTP 请求", "参数校验", "读取资料", "返回结果"],
+  "lab": "每次运行同时给出串行和并发耗时。切换预设后，可在同一条时间线上看到超时或取消。",
+  "code_file": "agent_lab/labs/async_read.py",
+  "code": "async with asyncio.TaskGroup() as group:\n    tasks = [\n        group.create_task(read_source(\"SRC-01\", params.delay_a)),\n        group.create_task(read_source(\"SRC-02\", params.delay_b)),\n    ]\nsources = [task.result() for task in tasks]",
+  "failure": "选择「触发超时」。第二份资料的读取预算为其延迟的一半。观察 TimeoutError，以及事件中为什么没有返回这份资料。",
+  "comparison": "对比同一组延迟的串行与并发耗时。再调小一个延迟重跑，解释为什么两者的时间差随较短的等待变化。",
+  "exercises": [
+    "基础：把两个延迟分别设为 200 和 800 ms，预测两种耗时然后验证。",
+    "进阶：调整源码，让同时发起的两个读取各有自己的超时预算，保留成功结果并报告失败来源。"
+  ],
+  "interview": [
+    "async def 声明后何时开始执行？追问：只调用协程和创建 Task 的差异。",
+    "为什么 Python 单线程也能等待两个 I/O？追问：换成 CPU 密集型任务会怎样？",
+    "超时后为什么要让取消传播？追问：如何在 finally 中清理资源？"
+  ],
+  "checklist": [
+    "对同一组输入运行串行和并发，记录实际耗时。",
+    "触发 TimeoutError，核对失败任务没有返回来源。",
+    "切换取消预设，核对 CancelledError 和完成来源数。",
+    "向 HTTP 接口提交超范围延迟，确认收到 422。"
+  ],
+  "references": [
+    {"title": "Python · asyncio 任务与取消", "url": "https://docs.python.org/3/library/asyncio-task.html"},
+    {"title": "FastAPI · 请求体", "url": "https://fastapi.tiangolo.com/tutorial/body/"},
+    {"title": "Pydantic · 数据校验", "url": "https://docs.pydantic.dev/latest/concepts/models/"}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "intro": "让角色以 Command 把控制权交给下一位协作者，并通过更新同步记录交接状态。",
+  "goals": [
+    "理解局部角色怎样决定交接。",
+    "用 Command 同时更新状态与跳转。",
+    "验证相邻角色之间的必要前置条件。"
+  ],
+  "principles": [
+    "Handoff 由当前角色选择下一个节点。这里研究员将证据交给写作者，写作者再交给审校者。",
+    "更新和目标可以在一个 Command 中返回。共享状态只传递后续任务需要的信息。",
+    "缺少证据时不发生写作交接。避免无约束的服务间转交，需要预算和合法目标。"
+  ],
+  "flow": [
+    "研究员核查",
+    "交接证据",
+    "写作者生成",
+    "交给审校"
+  ],
+  "lab": "观察交接轨迹内的下一位角色，和 Supervisor 版本比较实际进入的节点。",
+  "code_file": "agent_lab/labs/team.py",
+  "code": "target = \"writer\" if delta[\"evidence\"] else END\nreturn Command(goto=target, update={**delta, \"owner\": target})",
+  "failure": "选择「移交条件失败」，验证无证据时不会进入 writer。",
+  "comparison": "确认相同输入的草稿一致，再数一数两种策略的调度跳转。",
+  "exercises": [
+    "基础：写出交接前后 owner 和 evidence 的值。",
+    "进阶：为审校退回加合法目标与轮次限制。"
+  ],
+  "interview": [
+    "移交与工具调用有什么区别？追问：谁负责下一步？",
+    "角色跳转怎样携带状态？追问：哪些字段不应随角色传递？",
+    "如何防止角色间无限循环？追问：哪些终止状态要留在记录里？"
+  ],
+  "checklist": [
+    "观察从 researcher 到 reviewer 的链路。",
+    "确认中间草稿有来源编号。",
+    "验证没有证据时安全终止。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · 官方参考",
+      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs"
+    }
+  ]
+}

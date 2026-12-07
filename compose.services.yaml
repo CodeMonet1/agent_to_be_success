@@ -1,0 +1,37 @@
+services:
+  lab:
+    build:
+      context: .
+      args:
+        LAB_INCLUDE_SERVICES: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      LAB_POSTGRES_URL: postgresql://lab:lab-local@postgres:5432/research
+      LAB_CHECKPOINT_URL: postgresql://lab:lab-local@postgres:5432/research
+      LAB_REDIS_URL: redis://redis:6379/0
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab-local
+      POSTGRES_DB: research
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d research"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres-data:

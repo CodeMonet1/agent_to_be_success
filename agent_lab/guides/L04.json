@@ -1,0 +1,44 @@
+{
+  "intro": "把资料读取和草稿生成拆成节点，用 LangGraph 观察状态如何经过入口、工作节点和出口。",
+  "goals": [
+    "识别 StateGraph 的共享状态、节点职责、边与编译步骤。",
+    "从事件里读出节点增量和进入下一节点的输入。",
+    "验证缺失来源如何中止草稿生成。"
+  ],
+  "principles": [
+    "把编号写入初始状态后，read 只返回 evidence，draft 仍能访问初始编号与新增证据。",
+    "边规定控制流，编译后才能执行图。START 和 END 表达图的入口与终点，不承担业务逻辑。",
+    "对同一个固定输入执行函数串联和 StateGraph，输出相同。图额外提供节点边界及可观察更新。"
+  ],
+  "flow": [
+    "初始状态",
+    "read",
+    "draft",
+    "结束"
+  ],
+  "lab": "运行后对照手写链路和图实现，观察 trace 中每一步只写入了哪些字段。",
+  "code_file": "agent_lab/labs/workflow.py",
+  "code": "builder.add_edge(START, \"read\")\nbuilder.add_edge(\"read\", \"draft\")\nbuilder.add_edge(\"draft\", END)\ngraph = builder.compile()",
+  "failure": "切换到「资料不存在」，检查读取出错与 draft 不运行的关系。",
+  "comparison": "对照最终草稿、引用与事件。直接调用也能完成任务，图让运行顺序及状态更新可见。",
+  "exercises": [
+    "基础：写出 read 执行前、执行后和 draft 执行后的状态。",
+    "进阶：加入 normalize 节点，在读取前让来源 ID 大小写规范化。"
+  ],
+  "interview": [
+    "节点返回完整状态有什么问题？追问：下一个节点如何获得目前全部状态？",
+    "边和节点的职责分别是什么？追问：编译步骤能捕获哪些配置错误？",
+    "什么时候手写函数串联就够用？追问：什么状态需要后续持久化？"
+  ],
+  "checklist": [
+    "看到 read 和 draft 两个增量。",
+    "确认手写与图实现的草稿相同。",
+    "触发缺失来源，确认没有生成草稿。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Graph API",
+      "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+    }
+  ]
+}

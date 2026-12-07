@@ -1,0 +1,48 @@
+{
+  "intro": "完成可溯源、可审批的研究报告。选资料、核对引用、保存修订，并导出数据库里获批的版本。",
+  "goals": [
+    "从选择资料走到导出批准稿。",
+    "验证会话隔离、版本审批和服务恢复。",
+    "基于实际证据写出作品说明、评测摘要和面试稿。"
+  ],
+  "principles": [
+    "离线研究台复用 LlamaIndex 片段、混合检索和来源 ID、版本与位置。草稿有可追溯引用，可展开原文逐条核验。",
+    "会话拥有者可保存修订或对当前稿件审批。存储保留版本；刷新页面或重启服务后仍可访问已有报告。",
+    "取证和导出要能复核。作品展示应注明检索方式、运行模式、样本数、实际测量及尚未集成的能力。"
+  ],
+  "flow": [
+    "选择资料",
+    "混合检索和草稿",
+    "人工核对与修订",
+    "批准并导出"
+  ],
+  "lab": "先在研究报告工作台手动完成一次，再运行自动验证对照。按 README 演示保留状态及访问隔离。",
+  "code_file": "agent_lab/reports.py",
+  "code": "approved = db.execute(\"SELECT body FROM drafts WHERE report_id=? AND version=?\",\n                      (report_id, report[\"approval_version\"])).fetchone()",
+  "failure": "选择「自动演示拒绝导出」，或在工作台拒绝当前稿。被拒绝任务无法导出。",
+  "comparison": "比较初稿、修订稿与导出稿，核对正文、引用和批准的版本号。",
+  "exercises": [
+    "基础：生成一份有两条引用的报告，修订后批准并保存导出的 Markdown。",
+    "进阶：准备演示、重启恢复与评测文档，使用实测结果撰写 STAR。"
+  ],
+  "interview": [
+    "为什么批准必须绑定版本？追问：如何防止导出未批准内容？",
+    "如何从报告追溯原文版本？追问：资料更新后怎么查旧引用？",
+    "怎样解释 Agent 作品的工程价值？追问：哪些指标有实测与对照证据？"
+  ],
+  "checklist": [
+    "完成生成、修订、审批、导出闭环。",
+    "两次独立会话验证资源隔离。",
+    "运行离线评测并标注真实模型及部署中未测的项目。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · Persistence",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+    },
+    {
+      "title": "AI Agent 面试全攻略",
+      "url": "https://github.com/bcefghj/ai-agent-interview-guide"
+    }
+  ]
+}

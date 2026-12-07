@@ -1,0 +1,48 @@
+{
+  "intro": "预热后实测并发 1、5、10 个创建操作，检查重复请求和数据库锁对单机交付的影响。",
+  "goals": [
+    "执行单机并发和幂等对照。",
+    "区分应用层、容器、网络与数据库性能口径。",
+    "复查 Compose 健康检查、持久卷与 CI 入口。"
+  ],
+  "principles": [
+    "使用同一创建流程先预热，再分批发送请求。每组报告请求数、实际创建数和批处理时间。",
+    "SQLite 写事务锁住写路径，在重复请求时保证同一业务 ID。PostgreSQL 的行锁与连接池要在独立部署压测。",
+    "Compose 提供健康检查及挂载卷。确定性 API 回归和前端构建进入 CI，单轮时间不能替代大规模服务压测。"
+  ],
+  "flow": [
+    "预热",
+    "发起并发请求",
+    "记录持久化结果",
+    "核对复用与耗时"
+  ],
+  "lab": "对照独立请求与重复请求组。按 README 验证容器健康和持久化。",
+  "code_file": "agent_lab/labs/reliability.py",
+  "code": "reports = await asyncio.gather(*(run_in_threadpool(book.start, owner, item) for item in requests))",
+  "failure": "选择「并发重复请求」，检查超过 1 个请求时是否只保存了一个任务。",
+  "comparison": "记录并发批次实际耗时与样本数，重复运行观察波动。",
+  "exercises": [
+    "基础：逐组核对任务创建数量。",
+    "进阶：将测试迁移到 PostgreSQL 并分别采集请求延迟及锁等待。"
+  ],
+  "interview": [
+    "并发测试只跑一次能得出什么？追问：预热和样本数为何重要？",
+    "为什么需要健康检查和持久卷？追问：数据库重启后验证什么？",
+    "如何定位数据库写瓶颈？追问：连接池扩大是否一定有效？"
+  ],
+  "checklist": [
+    "三组并发均有实际测量。",
+    "重复请求只对应一个任务 ID。",
+    "明确尚未验证的网络和数据库部署口径。"
+  ],
+  "references": [
+    {
+      "title": "Docker · Compose",
+      "url": "https://docs.docker.com/compose/"
+    },
+    {
+      "title": "SQLite · Transaction",
+      "url": "https://sqlite.org/lang_transaction.html"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "intro": "把证据向量存进 Qdrant，用元数据过滤限定来源并验证向量更新和删除。",
+  "goals": [
+    "理解 Embedding、向量维度和余弦相似度。",
+    "运行 Qdrant 写入、查询、更新和删除。",
+    "判断过滤与 HNSW 参数对召回和延迟的影响。"
+  ],
+  "principles": [
+    "向量索引保存嵌入和来源元数据。限定来源时，查询的过滤表达式只能匹配符合条件的记录。",
+    "更新向量时沿用同一 Point ID。删除后再通过 ID 读取，验证目标不再存在。",
+    "离线哈希向量用于验证数据流程。真实模式通过 BGE 编码，连接独立 Qdrant。HNSW 参数需结合独立索引和真实规模测量。"
+  ],
+  "flow": [
+    "编码片段",
+    "写入 Qdrant",
+    "带过滤查询",
+    "验证更新与删除"
+  ],
+  "lab": "对同一个查询查看全库候选和限定来源候选。离线会使用 Qdrant 本地模式。",
+  "code_file": "agent_lab/knowledge.py",
+  "code": "query_filter = models.Filter(must=[models.FieldCondition(key=\"name\", match=models.MatchValue(value=source))]) if source else None",
+  "failure": "选择「找不到指定来源」，观察全库可召回而匹配过滤器为空。",
+  "comparison": "对照两组候选和排序值，验证同一 Point 更新和删除后的读取状态。",
+  "exercises": [
+    "基础：调整查询文本，解释来源过滤为什么保持不变。",
+    "进阶：在独立 Qdrant 用固定查询集改变 HNSW 参数，记录召回和延迟。"
+  ],
+  "interview": [
+    "向量相似度可以当正确性概率吗？追问：不同模型分数可直接比较吗？",
+    "过滤的条件放在哪里执行？追问：过滤稀疏时延迟会发生什么？",
+    "如何测量 HNSW 参数效果？追问：如何固定样本和对照组？"
+  ],
+  "checklist": [
+    "观察真实 Qdrant 查询流程。",
+    "核对限定结果只来自指定文档。",
+    "确认更新标记可读且删除后找不到。"
+  ],
+  "references": [
+    {
+      "title": "Qdrant · Quickstart",
+      "url": "https://qdrant.tech/documentation/quickstart/"
+    },
+    {
+      "title": "Qdrant · Filtering",
+      "url": "https://qdrant.tech/documentation/concepts/filtering/"
+    }
+  ]
+}

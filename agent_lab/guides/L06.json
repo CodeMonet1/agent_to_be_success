@@ -1,0 +1,44 @@
+{
+  "intro": "让检索结果决定下一步，证据不足时使用有限重试，并明确报告预算耗尽。",
+  "goals": [
+    "区分固定边和条件边。",
+    "用执行状态、显式步数预算和 recursion_limit 限制循环。",
+    "记录找不到证据和预算耗尽的可观察差异。"
+  ],
+  "principles": [
+    "search 保存检索次数和证据编号，路由函数读取结果后选择完成、停止或再次检索。",
+    "证据出现时优先进入完成分支。证据不足时检查已经执行的轮次，达到预算会进入可识别的终止状态。",
+    "应用预算控制本课的检索轮次，LangGraph 的 recursion_limit 进一步限制图调度，两个阈值统计的事件不同。"
+  ],
+  "flow": [
+    "检索来源",
+    "检查现有证据",
+    "完成或有限重试",
+    "返回终止状态"
+  ],
+  "lab": "对照只检索一次与按预算检索。修改最大检索轮次，观察第二轮才能得到的证据。",
+  "code_file": "agent_lab/labs/workflow.py",
+  "code": "def choose_next(state: RouteState) -> Literal[\"complete\", \"stop\", \"search\"]:\n    if state[\"source\"]:\n        return \"complete\"\n    return \"stop\" if state[\"attempts\"] >= state[\"max_attempts\"] else \"search\"",
+  "failure": "选择「检索预算耗尽」，观察没有证据的每一轮和终点。",
+  "comparison": "正常场景中第二轮才命中资料。对比最大轮次为 1 和 3 的终止状态。",
+  "exercises": [
+    "基础：画出三条条件边并预测触发条件。",
+    "进阶：增加本轮结果与上轮相同时停止的规则，记录触发依据。"
+  ],
+  "interview": [
+    "为什么条件边适合表示循环控制？追问：何时应把条件逻辑放在业务函数外？",
+    "图层 recursion_limit 与业务预算怎样配合？追问：哪个适合作为面向用户的状态？",
+    "证据不足如何反馈？追问：超时和资料确实没有答案是否要分开记录？"
+  ],
+  "checklist": [
+    "正常场景找到第二轮证据。",
+    "把预算改为 1 后观察终止状态。",
+    "触发预算耗尽，确认检索未超过配置轮次。"
+  ],
+  "references": [
+    {
+      "title": "LangGraph · 条件边与循环",
+      "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+    }
+  ]
+}

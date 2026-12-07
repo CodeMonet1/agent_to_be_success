@@ -1,0 +1,38 @@
+{
+  "intro": "给研究助手同一条问题，对照采样参数和输出预算，观察首字延迟、总耗时和 Token 使用量。",
+  "goals": [
+    "说清 Token、输入预算、输出预算与模型上下文窗口之间的关系。",
+    "调整 Temperature、Top-p 和输出预算，从对照结果解释采样与截断。",
+    "区分首字延迟、总耗时、本地估算和模型接口的实际 usage。"
+  ],
+  "principles": [
+    "上下文窗口容纳系统消息、当前问题、资料和生成文本。本课先按启发式估算输入，保留输出预算，再从接口读取模型报告的 usage。",
+    "Prefill 处理输入并建立 KV Cache，Decode 逐步生成新 Token。首个可见文本的延迟包含网络、排队与计算；总耗时还受后续生成与传输影响。",
+    "Temperature 改变采样分布的平坦程度，Top-p 限制采样候选的累积概率。单次结果可以展示参数变化，但无法证明整体质量变化。"
+  ],
+  "flow": ["研究问题", "输入预算检查", "流式生成", "读取 Usage"],
+  "lab": "保持问题相同，对比基线与修改后的生成参数。离线模型用于验证界面和指标读取。配置后端后，可以切换真实模型。",
+  "code_file": "agent_lab/models.py",
+  "code": "if self.first_text_ms is None:\n    self.first_text_ms = round((perf_counter() - start) * 1000)\nself.text += token",
+  "failure": "选择「触发预算拦截」。默认问题与系统消息相加会超过教学输入上限。短路时不会发出模型请求。",
+  "comparison": "把输出上限调为 16，对比结束原因与输出长度。再调整采样参数，分别观察离线模拟结果和真实模式的多次采样。",
+  "exercises": [
+    "基础：只改输出预算，记录两组首字延迟、总耗时和结束原因。",
+    "进阶：固定模型、问题与输出预算，用多次真实调用比较两种采样配置，注明样本数并报告波动。"
+  ],
+  "interview": [
+    "上下文窗口如何在输入和输出之间分配？追问：长资料何时需要截断？",
+    "Prefill 与 Decode 分别做什么？追问：首字延迟能否直接当作 Prefill 耗时？",
+    "为什么本地 Token 估算与 usage 不同？追问：如何处理服务端没返回 usage？"
+  ],
+  "checklist": [
+    "核对两个实验使用同一个问题，只有参数配置不同。",
+    "把输出上限降至 16，并核对结束原因。",
+    "触发预算拦截，确认未进入模型生成。",
+    "在真实模式可用时对照实际 usage，标记缺失的指标。"
+  ],
+  "references": [
+    {"title": "DeepSeek · Chat Completion", "url": "https://api-docs.deepseek.com/api/create-chat-completion"},
+    {"title": "DeepSeek · 上下文缓存", "url": "https://api-docs.deepseek.com/guides/kv_cache"}
+  ]
+}

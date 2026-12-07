@@ -1,0 +1,38 @@
+{
+  "intro": "把研究结论变成可验证的 JSON 草稿，用固定资料比较 Prompt 版本、引用校验和失败退出。",
+  "goals": [
+    "分开描述模型角色、任务、证据边界、约束和输出格式。",
+    "用 Pydantic 校验字段和引用，用原文判断结论是否受支持。",
+    "运行固定样例比较两个 Prompt 版本，观察一次修复与预算耗尽。"
+  ],
+  "principles": [
+    "v1 只要求 JSON。v2 加上角色、来源限制、状态和示例，让输出契约可明确测试。对照使用相同问题和资料。",
+    "JSON 模式帮助生成可解析对象，Schema 进一步验证字段和取值。程序还能检查引用 ID 是否存在；证据是否支持结论仍要另行核验。",
+    "反馈第一轮的明确校验错误，最多给 v2 一次修复机会。耗尽后保留失败原因和原始输出，用于复盘和回归。"
+  ],
+  "flow": ["固定证据", "版本化 Prompt", "校验草稿", "修复或退出"],
+  "lab": "选择明确证据、资料不足或来源冲突。展开每个版本可查看实际 Prompt、原始输出与校验结果。",
+  "code_file": "agent_lab/labs/structured.py",
+  "code": "draft = Draft.model_validate_json(raw)\nif unknown := set(draft.citations) - sources.keys():\n    return None, f\"引用了未知来源 {'、'.join(sorted(unknown))}\"",
+  "failure": "离线选择「修复耗尽」。v2 两次都引用未知来源，实验进入失败状态。切换为「首次失败后修复」可观察同一次校验如何通过。",
+  "comparison": "对同一证据比较 v1/v2 的 Schema 和引用通过率。再切换来源冲突，手动判断两个 ID 能否支持结论。",
+  "exercises": [
+    "基础：跑完三个固定样例，记录 v2 状态和预期状态是否一致。",
+    "进阶：加入一个引文存在但不支持结论的反例，说明为什么现有测试通过并写出独立评分规则。"
+  ],
+  "interview": [
+    "JSON 可解析与符合 Schema 有什么差别？追问：为什么字段全对时仍可能有事实问题？",
+    "Few-shot 示例如何影响稳定性？追问：怎么避免只覆盖最简单的样例？",
+    "你会怎样验证 Prompt 改动？追问：何时停止修复并向上层报告失败？"
+  ],
+  "checklist": [
+    "同一固定样例同时跑通两个 Prompt 版本。",
+    "观察首次失败后修复，确认没有超过两次尝试。",
+    "触发修复耗尽并检查失败原因和最终状态。",
+    "根据原文核对一条结果的结论支持度。"
+  ],
+  "references": [
+    {"title": "DeepSeek · JSON 输出", "url": "https://api-docs.deepseek.com/guides/json_mode/"},
+    {"title": "Pydantic · Validators", "url": "https://docs.pydantic.dev/latest/concepts/validators/"}
+  ]
+}

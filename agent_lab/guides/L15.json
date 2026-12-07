@@ -1,0 +1,48 @@
+{
+  "intro": "把 BM25、向量召回、RRF 和重排序串起来，查看每个阶段的候选和分数。",
+  "goals": [
+    "解释关键词召回与向量召回覆盖范围。",
+    "从两个排名手算一个候选的 RRF 权重。",
+    "区分召回候选数、重排候选数和最终片段数。"
+  ],
+  "principles": [
+    "BM25 和向量召回使用不同信号和分数范围。RRF 使用候选名次融合，不直接将异构分数相加。",
+    "重排序对小集合进行更细判别。离线用词项交集模拟，真实模式以 BGE Reranker 计算。",
+    "保存各阶段候选、排名和分数。当证据掉出最终上下文时，可以定位在召回、融合或重排。"
+  ],
+  "flow": [
+    "BM25 与向量",
+    "合并排名",
+    "重排序",
+    "保留最终证据"
+  ],
+  "lab": "输入一个问题，检查四个阶段各保留了哪些原文。用另一种问法重复运行。",
+  "code_file": "agent_lab/knowledge.py",
+  "code": "for rank, (key, _) in enumerate(candidates, 1):\n    fused[key] = fused.get(key, 0) + 1 / (60 + rank)",
+  "failure": "选择「无法提取查询词」或输入只有标点的内容，确认系统提前拦截。",
+  "comparison": "对照融合前后的候选名次，从分数表检查重排使哪个原文前移。",
+  "exercises": [
+    "基础：手算在两个列表都排第 1 的候选的 RRF 分数。",
+    "进阶：固定一个标注集调整召回和重排的数量，记录效果与开销。"
+  ],
+  "interview": [
+    "为什么不能直接相加两种检索分数？追问：何时可做归一化融合？",
+    "为什么先召回再重排？追问：候选没召回能否靠重排修复？",
+    "如何定位相关段落丢失的阶段？追问：建议记录哪些中间结果？"
+  ],
+  "checklist": [
+    "对照 BM25、向量、RRF 与重排四组候选。",
+    "核对输出的来源和原文本身。",
+    "触发空查询拦截。"
+  ],
+  "references": [
+    {
+      "title": "Qdrant · Hybrid Queries",
+      "url": "https://qdrant.tech/documentation/concepts/hybrid-queries/"
+    },
+    {
+      "title": "BAAI · BGE Reranker",
+      "url": "https://huggingface.co/BAAI/bge-reranker-base"
+    }
+  ]
+}

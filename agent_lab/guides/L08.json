@@ -1,0 +1,48 @@
+{
+  "intro": "把节点事件与草稿正文通过 SSE 送到页面，验证首段显示、任务完成和关闭连接的区别。",
+  "goals": [
+    "识别 SSE 的 event、data 字段和消息分隔。",
+    "观察节点事件与生成正文在浏览器中的不同展示。",
+    "区分服务端失败事件和浏览器停止接收。"
+  ],
+  "principles": [
+    "同一次实验先送节点轨迹，再分段送正文，最后发送任务结果。空行结束一条 SSE 消息。",
+    "本课的请求包含配置，因此前端使用 POST 加 fetch 读取 SSE 流。真正已收到完整草稿需要等最终结果。",
+    "连接是传输通道，任务是执行主体。本课任务与连接绑定，用模拟故障验证已收到正文仍可能失败，持久化后台任务会在后续实现。"
+  ],
+  "flow": [
+    "POST 实验配置",
+    "发送节点事件",
+    "持续接收正文",
+    "获取任务结果"
+  ],
+  "lab": "正常运行会分段显示。提高发送间隔，再点「停止接收」，观察连接关闭后的状态。",
+  "code_file": "agent_lab/main.py",
+  "code": "payload = json.dumps(event, ensure_ascii=False)\nreturn f\"event: {event['type']}\\ndata: {payload}\\n\\n\" if sse else payload + \"\\n\"",
+  "failure": "选择「生成途中失败」，验证页面保留已收到的部分草稿，并显示失败原因。",
+  "comparison": "对照实测首段可发送时间与全量缓冲推算，说明何时能看到第一段。",
+  "exercises": [
+    "基础：打开浏览器网络面板，找到 text/event-stream 和其中一条 event/data。",
+    "进阶：设计包含稳定事件序号和任务 ID 的协议，说明怎样根据游标补接事件。"
+  ],
+  "interview": [
+    "SSE 与 WebSocket 的传输方向有什么区别？追问：哪个更适合只推送进度？",
+    "连接断开一律代表任务失败吗？追问：使用后台任务时如何查询真实任务状态？",
+    "首段延迟与总耗时各说明什么？追问：反向代理缓冲怎样干扰观测？"
+  ],
+  "checklist": [
+    "正常场景先看到文本，再看到完成状态。",
+    "模拟生成故障仍能收到最后一条失败结果。",
+    "手动停止接收后页面显示已停止。"
+  ],
+  "references": [
+    {
+      "title": "MDN · Server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "LangGraph · Streaming",
+      "url": "https://docs.langchain.com/oss/python/langgraph/streaming"
+    }
+  ]
+}
